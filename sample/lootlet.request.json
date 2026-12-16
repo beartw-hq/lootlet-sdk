@@ -1,0 +1,28 @@
+{
+  "mode": "local-demo",
+  "url": "https://summit-run.example/",
+  "revision": "1bc44f8b2e1c14c69bfdc98ab75e630f0c699d5dfa070e3f565fea66bb270a60",
+  "candidates": [
+    {
+      "id": "race_active",
+      "format": null,
+      "reason": "No eligible break or reserved space"
+    },
+    {
+      "id": "time_up",
+      "format": "rewarded",
+      "reward": "10 extra seconds",
+      "reason": "Optional bonus after a failed attempt"
+    },
+    {
+      "id": "results",
+      "format": "interstitial",
+      "reason": "After results, once per session"
+    },
+    {
+      "id": "main_menu",
+      "format": "banner",
+      "reason": "Reserved menu space away from controls"
+    }
+  ]
+}

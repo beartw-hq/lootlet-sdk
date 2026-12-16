@@ -1,0 +1,9 @@
+{
+  "url": "https://summit-run.example/",
+  "events": [
+    {"id":"race_active","phase":"playing"},
+    {"id":"time_up","phase":"failed","reward":"10 extra seconds"},
+    {"id":"results","phase":"between_rounds"},
+    {"id":"main_menu","phase":"menu","reservedSlot":true}
+  ]
+}

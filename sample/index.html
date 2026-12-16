@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lootlet SDK • Local test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fc;color:#14213f;font:16px/1.55 system-ui,sans-serif}main{width:min(92%,740px);margin:8vh auto}h1{letter-spacing:-.04em;margin:8px 0}small{font-weight:700;color:#244ced;letter-spacing:.09em}button{font:inherit;background:#244ced;color:white;border:none;border-radius:8px;padding:10px 14px;cursor:pointer}nav{display:flex;gap:7px;flex-wrap:wrap;margin:24px 0}nav button{background:white;color:#162956;border:1px solid #ccd5e8}nav button[aria-pressed=true]{background:#14213f;color:white}section{background:#0f1b36;color:white;padding:28px;border-radius:14px;min-height:240px}section strong{display:block;font-size:24px}#banner:not(:empty){margin:18px 0 0;background:#fff0c9;color:#261d0c;padding:12px;text-align:center}#log{font:14px/1.6 monospace;color:#18376f;white-space:pre-wrap}label{display:block;margin:16px 0}
+</style>
+<main>
+<small>LOOTLET / LOCAL SDK PREVIEW</small>
+<h1>Test your ad placements</h1>
+<p>Switch game states to see which ads are allowed. No live ads or data collection.</p>
+<nav aria-label="Game state">
+<button data-event="race_active">Racing</button><button data-event="time_up">Time’s up</button><button data-event="results">Results</button><button data-event="main_menu">Menu</button>
+</nav>
+<section><strong id="state">Waiting for installation</strong><p id="message">Follow the SDK guide, then reload this file.</p>
+<button hidden id="action"></button><button hidden id="skip">Skip demo ad</button>
+<div id="banner"></div></section>
+<label><input id="empty" type="checkbox"> Simulate no available ad</label>
+<p role="status" id="log"></p>
+</main>
+<script src="./lootlet.preview.js"></script>
+<script>
+const el=id=>document.getElementById(id), buttons=document.querySelectorAll('[data-event]');
+const sdk=window.lootlet;
+let current,version=0,bonus=0;
+function switchState(button) {
+  ++version;
+  current=button.dataset.event;
+  const slot=sdk.enter(current);
+  buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===button)));
+  el('state').textContent=button.textContent;
+  el('message').textContent=slot ? slot.reason : 'No ad. Continue playing.';
+  el('action').hidden=!slot || slot.format==='banner';
+  el('action').textContent=slot?.format==='rewarded'?'Watch ad for '+slot.reward:'Next round';
+  el('skip').hidden=true;
+  el('banner').textContent=slot?.format==='banner'&&!el('empty').checked?'Sample ad · Sumline daily puzzles':'';
+  el('log').textContent=current+' → '+(slot?.format||'no placement')+'  |  Bonus earned: '+bonus+'s';
+}
+function render({signal}) {
+  if(el('empty').checked)return 'unfilled';
+  el('skip').hidden=false;
+  el('message').textContent='Sample ad · Sumline daily puzzles';
+  return new Promise(resolve=>{
+    const timer=setTimeout(()=>resolve('completed'),2000);
+    el('skip').onclick=()=>resolve('skipped');
+    signal.addEventListener('abort',()=>{clearTimeout(timer);el('skip').hidden=true;},{once:true});
+  });
+}
+el('action').onclick=async click=>{
+  const before=version;
+  el('action').hidden=true;
+  const result=await sdk.show(current,{click,render});
+  if(version!==before)return;
+  if(result.grant)bonus+=10;
+  el('message').textContent=result.grant?'Resume with 10 extra seconds.':'Continue without a bonus.';
+  el('log').textContent=current+' → '+result.status+'  |  Bonus earned: '+bonus+'s';
+};
+buttons.forEach(b=>{b.disabled=!sdk;b.onclick=()=>switchState(b)});
+el('empty').onchange=()=>{if(current==='main_menu')switchState(buttons[3])};
+if(sdk)switchState(buttons[0]);
+</script>
+</html>

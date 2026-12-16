@@ -1,0 +1,10 @@
+# Coding agent instructions for the local Lootlet pilot
+
+For a live waitlist request only, read https://lootlet.beartw.com/AGENTS.md and follow the consent steps there. Send the authorized JSON via standard input to `node cli.cjs waitlist --creator-authorized`. Never confirm on the creator’s behalf. The steps below remain local.
+
+1. Inspect the game's entry points, state transitions, audio, pause/resume and reward logic. Identify the actual file and function for each proposed hook. For desktop and mobile, check whether a banner would cover controls. Omit placements you cannot justify. Do not manufacture traffic, change game difficulty or invent paid benefits.
+2. In a new staging directory, prepare a game.json matching sample/game.json. Use a public game URL without credentials or private query parameters. Include active play explicitly. The preview needs no real email, traffic data, source upload or service credentials.
+3. Run `node cli.cjs signup PATH/game.json` from the SDK directory. Report suggested IDs, formats, locations, player choices and fallback behavior. This creates only a local file. Use `status` to check the state.
+4. Record the creator's chosen IDs with `approve-demo` in this offline exercise. Never treat that as commercial approval. If the user already selected their IDs, use them directly. Only include eligible events. Run `install` and add the resulting script tag to the test build. No install scripts or external dependencies are needed.
+5. Wire `enter` at each state change. Clear stale banners and offers, pause gameplay and audio during full-screen ads, and restore the correct state on completion, skip, timeout, no-fill, error or cancellation. Leave a free path forward. Never trigger a rewarded video without the player's affirmative click. Grant exactly once on successful completion. Reuse the instance for the entire session.
+6. Run browser tests with a simulated renderer. Check skipping, double taps, no fill, changing state during a video, active play, banner removal, unapproved events and repeated interstitials. Return a preview, test evidence and changed files. Keep the work local to the test build.
