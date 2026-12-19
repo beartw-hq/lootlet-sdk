@@ -58,13 +58,22 @@
       const signal = controller.signal;
       busy = controller;
       used = true;
-      let timer;
+      let timer, started = false, expired = false;
       try {
+        let expire;
         const cutoff = new Promise(resolve => {
-          timer = setTimeout(() => resolve('timeout'), Math.min(30000, Math.max(1, timeoutMs)));
+          expire = () => { expired = true; resolve('timeout'); };
+          timer = setTimeout(expire, Math.min(30000, Math.max(1, timeoutMs)));
           signal.addEventListener('abort', () => resolve('cancelled'), {once:true});
         });
-        const status = await Promise.race([cutoff, render({slot,signal})]);
+        // Replace the load deadline once, only when the player starts playback.
+        function onPlaybackStart() {
+          if (started || expired || signal.aborted || busy !== controller) return;
+          started = true;
+          clearTimeout(timer);
+          timer = setTimeout(expire, 90000);
+        }
+        const status = await Promise.race([cutoff, render({slot,signal,onPlaybackStart})]);
         if (busy !== controller) return result('cancelled');
         if (slot.format === 'interstitial' && ['completed','skipped'].includes(status)) capped = true;
         return result(['completed','skipped','unfilled','timeout'].includes(status) ? status : 'unfilled');

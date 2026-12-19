@@ -37,10 +37,11 @@ function switchState(button) {
   el('banner').textContent=slot?.format==='banner'&&!el('empty').checked?'Sample ad · Sumline daily puzzles':'';
   el('log').textContent=current+' → '+(slot?.format||'no placement')+'  |  Bonus earned: '+bonus+'s';
 }
-function render({signal}) {
+function render({signal,onPlaybackStart}) {
   if(el('empty').checked)return 'unfilled';
   el('skip').hidden=false;
   el('message').textContent='Sample ad · Sumline daily puzzles';
+  onPlaybackStart();
   return new Promise(resolve=>{
     const timer=setTimeout(()=>resolve('completed'),2000);
     el('skip').onclick=()=>resolve('skipped');

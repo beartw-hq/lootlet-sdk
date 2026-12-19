@@ -4,6 +4,48 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {spawnSync}=require('node:child_process');
 const {plan,create}=require('./sdk.js');
 const game=require('./sample/game.json');
+async function testPlaybackTimers(){
+  // Virtual time covers a 30-second ad without slowing down the suite.
+  const timers=new Map();
+  let now=0, serial=0;
+  const context={AbortController,
+    setTimeout(fn,ms){timers.set(++serial,{fn,due:now+ms});return serial},
+    clearTimeout(id){timers.delete(id)}
+  };
+  require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname,'sdk.js'),'utf8'),context);
+  function advance(ms){
+    now+=ms;
+    for(const [key,timer] of timers)if(timer.due<=now){timers.delete(key);timer.fn()}
+  }
+  function attempt(timeoutMs){
+    const sdk=context.LootletPreview.create(game,['results']);
+    sdk.enter('results');
+    let start,complete,signal;
+    const pending=sdk.show('results',{timeoutMs,render:args=>{
+      start=args.onPlaybackStart;signal=args.signal;
+      return new Promise(resolve=>{complete=()=>resolve('completed')});
+    }});
+    return {start,complete,signal,pending,cancel:()=>sdk.enter('race_active')};
+  }
+  const long=attempt();
+  advance(14000);long.start();advance(30000);long.complete();
+  assert.equal((await long.pending).status,'completed');
+  assert.equal(timers.size,0);
+  const loading=attempt(1000);
+  advance(1000);loading.start();assert.equal(timers.size,0);
+  assert.equal((await loading.pending).status,'timeout');
+  assert.ok(loading.signal.aborted);
+  assert.equal(timers.size,0);
+  const stalled=attempt();
+  stalled.start();advance(89999);stalled.start();advance(1);assert.equal(timers.size,0);
+  const expired=await stalled.pending;
+  assert.equal(expired.status,'timeout');assert.equal(expired.grant,false);
+  assert.ok(stalled.signal.aborted);assert.equal(timers.size,0);
+  const cancelled=attempt();
+  cancelled.start();cancelled.cancel();cancelled.start();cancelled.complete();
+  assert.equal((await cancelled.pending).status,'cancelled');
+  assert.equal(timers.size,0);
+}
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'lootlet-check-'));
 const manifest=path.join(root,'game.json');
 const writeManifest=data=>fs.writeFileSync(manifest,JSON.stringify(data));
@@ -13,6 +55,7 @@ const cli=(expected,command,...ids)=>{
   return JSON.parse(run.status===0?run.stdout:run.stderr);
 };
 (async()=>{
+  await testPlaybackTimers();
   writeManifest({events:game.events});
   cli(1,'preview','race_active');
   const preview=cli(0,'preview','time_up','results');
@@ -55,7 +98,7 @@ const cli=(expected,command,...ids)=>{
     assert.equal(result.status,expected);assert.equal(result.grant,false);
   }
   assert.equal(sdk.enter('results'),null);
-  console.log('PASS: signup, approval, stale review, install, no overwrite, placement rules, opt-in, duplicate calls, cancellation, timeout, error, no-fill, skip, cap.');
+  console.log('PASS: signup, approval, stale review, install, no overwrite, placement rules, opt-in, duplicate calls, cancellation, loading and playback timeouts, error, no-fill, skip, cap.');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{
   for(const file of ['game.json','lootlet.request.json','lootlet.approval.json','lootlet.preview.js']){
     const name=path.join(root,file);
