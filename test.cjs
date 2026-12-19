@@ -13,6 +13,15 @@ const cli=(expected,command,...ids)=>{
   return JSON.parse(run.status===0?run.stdout:run.stderr);
 };
 (async()=>{
+  writeManifest({events:game.events});
+  cli(1,'preview','race_active');
+  const preview=cli(0,'preview','time_up','results');
+  assert.equal(preview.network,false);
+  assert.equal(preview.live_ads,false);
+  assert.deepEqual(preview.selected,['time_up','results']);
+  assert.deepEqual(fs.readdirSync(root).sort(),['game.json','lootlet.preview.js']);
+  cli(1,'preview');
+  fs.unlinkSync(path.join(root,'lootlet.preview.js'));
   writeManifest(game);
   assert.equal(cli(0,'signup').status,'pending');
   cli(1,'install');

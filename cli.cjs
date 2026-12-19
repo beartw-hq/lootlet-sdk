@@ -4,13 +4,13 @@
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const {plan} = require('./sdk.js');
 function main([command, file, ...chosen]) {
-  if (!file || !['signup','approve-demo','install','status'].includes(command)) {
-    throw Error('Usage: node cli.cjs signup|status|approve-demo|install game.json [event_id ...]');
+  if (!file || !['preview','signup','approve-demo','install','status'].includes(command)) {
+    throw Error('Usage: node cli.cjs preview|signup|status|approve-demo|install game.json [event_id ...]');
   }
   const manifest = path.resolve(file);
   const dir = path.dirname(manifest);
   const game = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-  const url = new URL(game.url);
+  const url = new URL(command==='preview'?'https://offline.example/':game.url);
   if (!['http:','https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash)
     throw Error('Use a public game URL without tokens, query strings or credentials.');
   const candidates = plan(game);
@@ -20,6 +20,17 @@ function main([command, file, ...chosen]) {
   const write = (name, data) => fs.writeFileSync(path.join(dir, name),data,{flag:'wx',mode:0o600});
   const load = name => JSON.parse(fs.readFileSync(path.join(dir, name),'utf8'));
   const request = 'lootlet.request.json', approval = 'lootlet.approval.json', target = 'lootlet.preview.js';
+  function installPreview(ids){
+  const config = JSON.stringify({events:game.events}).replace(/</g,'\\u003c');
+  write(target,bundle+'\nglobalThis.lootlet = globalThis.LootletPreview.create('+config+','+JSON.stringify(ids)+');\n');
+  }
+  if(command==='preview'){
+    const eligible=candidates.filter(x=>x.format).map(x=>x.id);
+    const selected=[...new Set(chosen.length?chosen:eligible)];
+    if(!selected.length||selected.some(id=>!eligible.includes(id)))throw Error('Choose eligible preview events only.');
+    installPreview(selected);
+    return {status:'installed-preview',script:target,selected,network:false,live_ads:false};
+  }
   if (command === 'signup') {
     const record = {mode:'local-demo', url:url.href, revision, candidates};
     write(request,JSON.stringify(record,null,2));
@@ -39,8 +50,7 @@ function main([command, file, ...chosen]) {
   if (record.mode !== 'local-demo' || record.revision !== revision || !Array.isArray(ids) || !ids.length || !ids.every(allowed))
     throw Error('Invalid demo review. Repeat review in a clean staging folder.');
   if (command === 'status') return {status:'approved-demo', approvedIds:ids};
-  const config = JSON.stringify({events:game.events}).replace(/</g,'\\u003c');
-  write(target,bundle+'\nglobalThis.lootlet = globalThis.LootletPreview.create('+config+','+JSON.stringify(ids)+');\n');
+  installPreview(ids);
   return {status:'installed-demo', script:target, approvedIds:ids, network:false};
 }
 async function waitlist(args){

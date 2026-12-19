@@ -1,10 +1,20 @@
-# Coding agent instructions for the local Lootlet pilot
+# Lootlet by Beartw
 
-For a live waitlist request only, read https://lootlet.beartw.com/AGENTS.md and follow the consent steps there. Send the authorized JSON via standard input to `node cli.cjs waitlist --creator-authorized`. Never confirm on the creator’s behalf. The steps below remain local.
+## Install the JavaScript SDK preview without registration
 
-1. Inspect the game's entry points, state transitions, audio, pause/resume and reward logic. Identify the actual file and function for each proposed hook. For desktop and mobile, check whether a banner would cover controls. Omit placements you cannot justify. Do not manufacture traffic, change game difficulty or invent paid benefits.
-2. In a new staging directory, prepare a game.json matching sample/game.json. Use a public game URL without credentials or private query parameters. Include active play explicitly. The preview needs no real email, traffic data, source upload or service credentials.
-3. Run `node cli.cjs signup PATH/game.json` from the SDK directory. Report suggested IDs, formats, locations, player choices and fallback behavior. This creates only a local file. Use `status` to check the state.
-4. Record the creator's chosen IDs with `approve-demo` in this offline exercise. Never treat that as commercial approval. If the user already selected their IDs, use them directly. Only include eligible events. Run `install` and add the resulting script tag to the test build. No install scripts or external dependencies are needed.
-5. Wire `enter` at each state change. Clear stale banners and offers, pause gameplay and audio during full-screen ads, and restore the correct state on completion, skip, timeout, no-fill, error or cancellation. Leave a free path forward. Never trigger a rewarded video without the player's affirmative click. Grant exactly once on successful completion. Reuse the instance for the entire session.
-6. Run browser tests with a simulated renderer. Check skipping, double taps, no fill, changing state during a video, active play, banner removal, unapproved events and repeated interstitials. Return a preview, test evidence and changed files. Keep the work local to the test build.
+Use a test build with Node.js 20+. No email, account, API key, approval or game URL is needed. No telemetry or ad requests are sent. Download https://lootlet.beartw.com/Lootlet-SDK-preview.zip or use https://github.com/beartw-hq/lootlet-sdk.
+
+1. Inspect the game loop. Map events in game.json using sample/game.json as a model. The url field is optional for preview. Keep only the events needed for testing.
+2. Run `node cli.cjs preview path/to/game.json time_up results` from the SDK directory. Replace the example IDs with real events. Omit IDs to test all eligible events locally. The generated lootlet.preview.js sits beside the manifest. Use a clean directory to avoid overwriting files.
+3. Load the script before game code. Map state transitions to window.lootlet.enter(id). Use sample/index.html for the renderer. Only offer an optional reward after failure, on an explicit click. Grant once when result.grant is true. Keep free retry available. Show interstitials after results only. Keep banners in reserved menu space. Avoid ads during live matches, active play or uninterrupted exploration.
+4. Test completion, skip, no inventory, timeout, double clicks and changing scene. Run node test.cjs. Report the placements and gaps. Never enable live ads from a local file.
+
+## Optional backend review
+
+Only when the creator requests review and authorizes the exact data, POST JSON to https://lootlet.beartw.com/api/v1/reviews with Content-Type application/json. Use a direct public game link. Never send private URLs, credentials, query strings, fragments, code or player data. Email is optional for agents. See https://lootlet.beartw.com/privacy. Do not send sample data.
+
+```json
+{"game_url":"https://game.example/play","creator_authorized":true}
+```
+
+HTTP 202 means received. Store the returned receipt as a secret outside the project. Never log or commit it. For up to 30 days, GET the same endpoint with Authorization: Bearer <receipt>. Report the review field (pending, approved or declined). HTTP 404 means unknown or expired. Correct invalid inputs before retrying. Respect rate limits. Never infer approval from a timeout. Beartw reviews games privately. Review does not activate ad delivery, create a contract or guarantee revenue.

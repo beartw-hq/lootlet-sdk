@@ -1,42 +1,37 @@
-# Lootlet • Agent SDK preview
+# Lootlet by Beartw
 
-A local test kit for JavaScript browser games. Open [sample/index.html](sample/index.html) to try the installed sample. Use Node.js 20+ to generate a fresh installation. There are no dependencies or API keys.
+## Install the JavaScript SDK preview without registration
 
-## Live waitlist
+Use a test build with Node.js 20+. No email, account, API key, approval or game URL is needed. No telemetry or ad requests are sent. Download https://lootlet.beartw.com/Lootlet-SDK-preview.zip or use https://github.com/beartw-hq/lootlet-sdk.
 
-Only `node cli.cjs waitlist --creator-authorized` makes a network request. Read [the signup guide](https://lootlet.beartw.com/agents) and pass the authorized JSON on standard input. HTTP 202 means received. The creator confirms by email. Commercial approval is separate.
+1. Inspect the game loop. Map events in game.json using sample/game.json as a model. The url field is optional for preview. Keep only the events needed for testing.
+2. Run `node cli.cjs preview path/to/game.json time_up results` from the SDK directory. Replace the example IDs with real events. Omit IDs to test all eligible events locally. The generated lootlet.preview.js sits beside the manifest. Use a clean directory to avoid overwriting files.
+3. Load the script before game code. Map state transitions to window.lootlet.enter(id). Use sample/index.html for the renderer. Only offer an optional reward after failure, on an explicit click. Grant once when result.grant is true. Keep free retry available. Show interstitials after results only. Keep banners in reserved menu space. Avoid ads during live matches, active play or uninterrupted exploration.
+4. Test completion, skip, no inventory, timeout, double clicks and changing scene. Run node test.cjs. Report the placements and gaps. Never enable live ads from a local file.
 
-## Offline preview
+## Optional backend review
 
-The `signup`, `status`, `approve-demo` and `install` commands simulate local review and placements. The preview has no production ad supply, reporting or payouts.
+Only when the creator requests review and authorizes the exact data, POST JSON to https://lootlet.beartw.com/api/v1/reviews with Content-Type application/json. Use a direct public game link. Never send private URLs, credentials, query strings, fragments, code or player data. Email is optional for agents. See https://lootlet.beartw.com/privacy. Do not send sample data.
 
-## Give this prompt to a coding agent
+```json
+{"game_url":"https://game.example/play","creator_authorized":true}
+```
 
-> Read the Lootlet SDK guide and AGENT.md. Inspect this game's source for actual pauses, opt-in rewards, results and reserved menu space. Draft the placement plan using the local CLI. Explain the tradeoffs. After I choose the placements, install the preview in a test build, wire the events and test failure paths. Leave gameplay and production traffic untouched.
+HTTP 202 means received. Store the returned receipt as a secret outside the project. Never log or commit it. For up to 30 days, GET the same endpoint with Authorization: Bearer <receipt>. Report the review field (pending, approved or declined). HTTP 404 means unknown or expired. Correct invalid inputs before retrying. Respect rate limits. Never infer approval from a timeout. Beartw reviews games privately. Review does not activate ad delivery, create a contract or guarantee revenue.
 
-## Install in a fresh test folder
-
-The bundled sample already has a demo review and an installed build. To reproduce it, run the following from the SDK directory in PowerShell. The first two commands put the example in a new folder. Use a different empty folder for another test.
+## Run the sample in PowerShell
 
 ```powershell
 New-Item -ItemType Directory -Path .\trial
 Copy-Item -LiteralPath .\sample\game.json,.\sample\index.html -Destination .\trial
-node cli.cjs signup trial/game.json
-node cli.cjs status trial/game.json
+node cli.cjs preview trial/game.json time_up results
 ```
 
-Inspect the JSON suggestions. In this example, choose only the reward and results break.
-
-```powershell
-node cli.cjs approve-demo trial/game.json time_up results
-node cli.cjs install trial/game.json
-```
-
-Open `trial/index.html`. The menu stays ad-free because the example excluded its banner. The preinstalled sample enables all three formats for testing. The installer refuses to overwrite files. Re-run the review in a new folder after changing a game manifest or the SDK.
+Open trial/index.html to try the result. The legacy signup, approve-demo and install commands are optional simulated steps. Only the legacy waitlist command sends a real email verification request.
 
 ## What the coding agent does
 
-The agent maps real source events into [game.json](sample/game.json). The SDK does not inspect a remote page or infer game state from pixels. Function names differ by game, so the agent adapts the host code and runs a browser test. The CLI writes a local request, records a simulated approval and generates a browser script. It never edits your game code on its own.
+The agent maps real source events into [game.json](sample/game.json). The SDK does not inspect a remote page or infer game state from pixels. Function names differ by game, so the agent adapts the host code and runs a browser test. The preview command generates a local browser script in one step. It never edits your game code on its own.
 
 | Host phase | Additional context | Suggested placement |
 | --- | --- | --- |
