@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lootlet · Monetization preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fc;color:#0d1b36;font:16px/1.5 system-ui,sans-serif}
+main{width:min(94%,710px);padding:clamp(8px,3vw,24px);margin:6vh auto}
+header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}header b{font-size:25px;letter-spacing:-1px}header b i{color:#2854ff}small{font-size:12px;font-weight:700;letter-spacing:.08em}
+header small{color:#2544a1;background:#e0e8ff;border-radius:6px;padding:6px 12px}
+h1,h2{line-height:1.12;letter-spacing:-.045em}h1{font-size:clamp(30px,6vw,46px);margin:38px 0 12px}
+p{margin:0 0 22px;color:#485a72}button{cursor:pointer;font:600 15px system-ui;border:1px solid #cdd7e8;background:white;color:#1b3151;padding:12px 17px;border-radius:10px}
+button[aria-pressed=true]{border-color:#2654fb;background:#eaf0ff;color:#183ecb}
+button:focus-visible,a:focus-visible{outline:3px solid #47cceb;outline-offset:3px}
+section{background:#101d40;color:#fff;margin:18px 0;padding:clamp(22px,5vw,38px);border-radius:18px;min-height:263px}
+h2{font-size:32px;margin:25px 0 10px}section small{color:#96c5ff}section p{color:#d1ddf7}
+.row button{background:#315bff;color:white;border:0}.row button+button{background:transparent;color:#fff;border:1px solid #7785a7}
+button:disabled{opacity:.65;cursor:default}
+#log{margin:15px 0 24px;font-size:15px;min-height:24px}label{font-size:14px}a{color:#234be1}
+footer{border-top:1px solid #cdd7e8;padding:17px 0;font-size:14px}footer p{margin-bottom:8px}
+</style>
+</head>
+<body>
+<main>
+<header><b><i>◢</i> Lootlet</b><small>LOCAL PREVIEW</small></header>
+<h1>Test an ad break</h1>
+<p>Try a sample placement before connecting it to your game. No live ads or tracking.</p>
+<nav aria-label="Placement">
+<button id="reward" aria-pressed="true">Rewarded retry</button>
+<button id="between" aria-pressed="false">Between rounds</button>
+</nav>
+<section>
+<small id="step">GAME OVER</small>
+<h2 id="title">Out of moves</h2>
+<p id="detail">Offer one extra try. Players can always restart for free.</p>
+<div class="row"><button id="watch">Watch ad for one more try</button><button id="free">Restart free</button></div>
+</section>
+<label><input type="checkbox" id="empty"> Simulate no available ad</label>
+<p role="status" id="log">Ready to test. Try skipping the first ad.</p>
+<footer><p>Connect your game using <strong>lootlet/CONNECT.md</strong>. Only submit a public game link when you’re ready.</p>
+<a href="https://lootlet.beartw.com/#signup" rel="noreferrer">Submit game for review →</a></footer>
+</main>
+<script src="lootlet.js"></script>
+<script>
+const el=id=>document.getElementById(id), sdk=window.lootlet;
+let reward=true,revision=0,slot;
+function select(mode){
+  revision++; reward=mode;
+  slot=sdk.enter(mode?'game_over':'results');
+  el('reward').setAttribute('aria-pressed',mode);
+  el('between').setAttribute('aria-pressed',!mode);
+  el('step').textContent=mode?'GAME OVER':'ROUND COMPLETE';
+  el('title').textContent=mode?'Out of moves':'Results shown';
+  el('detail').textContent=mode?'Offer one extra try. Players can always restart for free.':'Test a full-screen ad after results, once per page session.';
+  el('watch').textContent=mode?'Watch ad for one more try':'Continue to next round';
+  el('watch').disabled=false;
+  el('free').hidden=!mode;
+  el('log').textContent=slot?'Ready to test. Try skipping the first ad.':'Ad cap reached. The next round can start immediately.';
+}
+el('reward').onclick=()=>select(true);
+el('between').onclick=()=>select(false);
+el('free').onclick=()=>{select(true);el('log').textContent='Free restart. No ad shown.'};
+el('watch').onclick=async click=>{
+  const current=revision;
+  el('watch').disabled=true;
+  const outcome=!slot?'capped':el('empty').checked?'unfilled':reward?await sdk.rewarded(click):await sdk.interstitial();
+  if(current!==revision)return;
+  sdk.enter('playing');
+  const text=outcome.grant?'Completed. One extra try granted.':(outcome.status||outcome)+' · '+(reward?'No bonus. Free restart available.':'Resume play.');
+  select(reward);el('log').textContent=text;
+};
+if(sdk)select(true);
+else {el('log').textContent='Could not load lootlet.js. Keep it beside this page.';document.querySelectorAll('button').forEach(b=>b.disabled=true)}
+</script>
+</body>
+</html>

@@ -1,23 +1,42 @@
-# Lootlet by Beartw
+# Monetize an existing HTML5 game with Lootlet
 
-## Install the JavaScript SDK preview without registration
+Use this workflow when a creator wants ads or monetization. Keep game development and analytics independent. Never add tracking, change analytics, request revenue credentials or enable paid ads.
 
-Use a test build with Node.js 20+. No email, account, API key, approval or game URL is needed. No telemetry or ad requests are sent. Download https://lootlet.beartw.com/Lootlet-SDK-preview.zip or use https://github.com/beartw-hq/lootlet-sdk.
+## One-command preview
 
-1. Inspect the game loop. Map events in game.json using sample/game.json as a model. The url field is optional for preview. Keep only the events needed for testing.
-2. Run `node cli.cjs preview path/to/game.json time_up results` from the SDK directory. Replace the example IDs with real events. Omit IDs to test all eligible events locally. The generated lootlet.preview.js sits beside the manifest. Use a clean directory to avoid overwriting files.
-3. Load the script before game code. Map state transitions to window.lootlet.enter(id). Use sample/index.html for the renderer. Only offer an optional reward after failure, on an explicit click. Grant once when result.grant is true. Keep free retry available. Show interstitials after results only. Keep banners in reserved menu space. Avoid ads during live matches, active play or uninterrupted exploration.
-4. Call onPlaybackStart() from the renderer on the first playback event, never on load or request. Test a 30-second ad, a load timeout, a stalled player, skip, no inventory, double clicks and changing scene. Run node test.cjs. Report the placements and gaps. Never enable live ads from a local file.
+With permission to install in a test build, run this from the game project root using Node.js 20+ and npm.
 
-## Optional backend review
-
-Only when the creator requests review and authorizes the exact data, POST JSON to https://lootlet.beartw.com/api/v1/reviews with Content-Type application/json. Use a direct public game link. Never send private URLs, credentials, query strings, fragments, code or player data. Email is optional for agents. See https://lootlet.beartw.com/privacy. Do not send sample data.
-
-```json
-{"game_url":"https://game.example/play","creator_authorized":true}
+```sh
+npx --yes https://lootlet.beartw.com/lootlet-0.2.0.tgz monetize --json
 ```
 
-HTTP 202 means received. Store the returned receipt as a secret outside the project. Never log or commit it. For up to 30 days, GET the same endpoint with Authorization: Bearer <receipt>. Report the review field (pending, approved or declined). HTTP 404 means unknown or expired. Correct invalid inputs before retrying. Respect rate limits. Never infer approval from a timeout. Beartw reviews games privately. Review does not activate ad delivery, create a contract or guarantee revenue.
+The versioned package is hosted by Beartw. No account, API key or game URL is needed. After download the preview runs locally. It creates a lootlet folder without editing existing files. Repeating the command with matching files is safe. Use --no-scan to skip the local search for game-over and results handlers. No game code or player data is uploaded.
+
+1. Confirm which match actually ends play. Hints are based on names and may miss or misidentify breaks. Never inject ads into active play or competitive rounds. If no safe break exists, explain why and stop.
+2. Open lootlet/index.html for the sample. Read lootlet/CONNECT.md for integration. In the test build, load lootlet/lootlet.js before game code. Use a single instance. Call window.lootlet.enter('playing') on start or restart.
+3. For a failed attempt call window.lootlet.enter('game_over') once. Offer a clearly labeled optional video beside a free restart. Pass the original button click to await window.lootlet.rewarded(click). Grant the simulated extra try once only if result.grant is true. Alternatively call enter('results') after the score, then await window.lootlet.interstitial() on continue. Do not stack formats.
+4. Test skip, completion, missing inventory, repeat taps and restart. Resume the game on error. Report the game event, files changed, tests run and remaining gaps. The starter cannot serve paid ads.
+
+The advanced [SDK guide](https://lootlet.beartw.com/sdk) covers custom manifests and renderers. For offline use, extract https://lootlet.beartw.com/Lootlet-SDK-preview.zip outside the game and run node /path/to/cli.cjs monetize --json from the game folder.
+
+## Optional review
+
+Ask for the creator’s permission to send only the exact public HTTPS game URL to Beartw for review. Omit private links, query strings, fragments, credentials, code, player data and sample values. Offer https://lootlet.beartw.com/#signup if the creator wants to provide email. [Privacy](https://lootlet.beartw.com/privacy)
+
+Replace the placeholders only after authorization. The first command sends a real request. The second reads the decision from the same device and OS account.
+
+```sh
+npx --yes https://lootlet.beartw.com/lootlet-0.2.0.tgz review <public-game-url> --creator-authorized
+npx --yes https://lootlet.beartw.com/lootlet-0.2.0.tgz decision <local_id>
+```
+
+The CLI returns a local ID and stores the private receipt in ~/.lootlet-review-receipts outside the game folder. Never print or commit receipts. Receipts expire after 30 days. If the request times out, report the uncertainty and avoid automatic retries. Receiving a request or approving a game does not turn on ads or guarantee revenue. Paid delivery requires separate agreement and activation.
+
+For HTTPS-only agents, use the [OpenAPI contract](https://lootlet.beartw.com/openapi.json). POST JSON to https://lootlet.beartw.com/api/v1/reviews with game_url and creator_authorized set to true after permission. Store the receipt privately from HTTP 202. GET the same endpoint with the receipt as a Bearer token to check pending, approved or declined. HTTP 404 means unknown or expired.
+
+## Advanced SDK preview with custom events
+
+Use the following instructions with the extracted SDK instead of the one-command starter. For custom renderers, call onPlaybackStart() on the first frame.
 
 ## Run the sample in PowerShell
 

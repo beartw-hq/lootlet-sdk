@@ -1,0 +1,14 @@
+{
+  "name": "lootlet",
+  "version": "0.2.0",
+  "description": "Preview rewarded video and interstitials in an existing HTML5 game. Request monetization review separately.",
+  "main": "sdk.js",
+  "bin": { "lootlet": "cli.cjs" },
+  "engines": { "node": ">=20" },
+  "files": ["cli.cjs", "monetize.cjs", "review.cjs", "sdk.js", "starter", "sample", "AGENT.md", "test.cjs", "monetize.test.cjs"],
+  "scripts": { "test": "node test.cjs && node --test monetize.test.cjs" },
+  "license": "UNLICENSED",
+  "private": true,
+  "homepage": "https://lootlet.beartw.com/sdk",
+  "repository": "github:beartw-hq/lootlet-sdk"
+}

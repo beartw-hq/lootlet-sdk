@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Only the explicit waitlist command sends a live request.
+// Only review, decision and the legacy waitlist command contact Lootlet.
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const {plan} = require('./sdk.js');
@@ -83,6 +83,25 @@ async function waitlist(args){
 }
 async function run(){
   const args=process.argv.slice(2);
+  if(!args.length||['help','--help','-h'].includes(args[0])){
+    console.log([
+      'Lootlet | Monetize an existing browser game',
+      '  monetize [--no-scan] [--json]   Install a local preview with optional source hints',
+      '  preview game.json [event_ids]   Build custom placements from a manifest',
+      '  review <https-url> --creator-authorized   Submit only the approved public URL',
+      '  decision <local_id>             Check a review from the same device',
+      'Ads remain simulated. Documentation: https://lootlet.beartw.com/sdk'
+    ].join('\n'));return;
+  }
+  if(args[0]==='--version'){ console.log(require('./package.json').version);return }
+  if(args[0]==='monetize'){
+    const {monetize,summary}=require('./monetize.cjs');
+    const result=monetize(args.slice(1));
+    console.log(args.includes('--json')?JSON.stringify(result,null,2):summary(result));return;
+  }
+  if(args[0]==='review'||args[0]==='decision'){
+    console.log(JSON.stringify(await require('./review.cjs').review(args),null,2));return;
+  }
   const result=args[0]==='waitlist'?await waitlist(args.slice(1)):main(args);
   console.log(JSON.stringify(result,null,2));
 }
