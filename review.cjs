@@ -43,7 +43,7 @@ async function review([action,param,permission,...rest],{home=os.homedir(),send=
   if(response.status===404)throw Error('Receipt unknown or expired.');
   if(response.status!==200)throw Error('Review check failed. HTTP '+response.status+'.');
   const body=await response.json();
-  if(!['pending','approved','declined'].includes(body.review)||body.live_ads!==false)throw Error('Unrecognized review decision.');
-  return {review:body.review,live_ads:false};
+  if(!['pending','approved','declined'].includes(body.review)||typeof body.live_ads!=='boolean'||(body.live_ads&&body.review!=='approved'))throw Error('Unrecognized review decision.');
+  return {review:body.review,live_ads:body.live_ads};
 }
 module.exports={review};

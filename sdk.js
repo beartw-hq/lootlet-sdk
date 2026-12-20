@@ -1,4 +1,4 @@
-// Lootlet local preview. No network, tracking, accounts or payout logic.
+// Lootlet placement state machine. The attached renderer handles playback and any network activity.
 (function (root, build) {
   const api = build();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -45,7 +45,7 @@
       return active;
     }
 
-    // A host-supplied renderer only represents a simulated advertiser in this SDK.
+    // The adapter selects a local preview or a server-authorized renderer.
     // It resolves to completed, skipped or unfilled. Clean up its UI on abort.
     async function show(id, {click, render, timeoutMs = 15000} = {}) {
       const slot = active;

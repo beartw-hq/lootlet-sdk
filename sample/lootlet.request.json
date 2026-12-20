@@ -1,7 +1,7 @@
 {
   "mode": "local-demo",
   "url": "https://summit-run.example/",
-  "revision": "3456d519323e1c1cd5a1ba211cf505cd01d2ac22bed352656e86992496f7b46c",
+  "revision": "648c49e189e5865d6ffdb86def177f7f2bb0e13f5dc36755f0b1b81f3b6ca233",
   "candidates": [
     {
       "id": "race_active",

@@ -50,6 +50,7 @@ function monetize(args,root=process.cwd()){
   const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
   const files={
     'lootlet.js':read('sdk.js')+'\n'+read('starter/player.js'),
+    'lootlet.production.js':read('sdk.js')+'\n'+read('starter/production.js'),
     'index.html':read('starter/index.html'),
     'CONNECT.md':read('starter/CONNECT.md')
   };
@@ -72,14 +73,14 @@ function monetize(args,root=process.cwd()){
   }
   const scan=args.includes('--no-scan')?null:inspect(root);
   return {status,preview:'lootlet/index.html',script:'lootlet/lootlet.js',guide:'lootlet/CONNECT.md',scan,
-    simulated:true,live_ads:false,submitted:false,
-    next:'Confirm a real game break before wiring it. Review is optional and separate.'};
+    production:'lootlet/lootlet.production.js',simulated:true,live_ads:false,submitted:false,
+    next:'Use the production file for a published game after creator authorization. Delivery needs player eligibility, approval and demand.'};
 }
 function summary(r){
   const hints=r.scan?.hints||[];
-  return ['Lootlet  /  Monetization preview', '',
+  return ['Lootlet  /  AI game monetization', '',
     'Open '+r.preview+' in your browser to try the placements.',
-    'Use '+r.guide+' to connect '+r.script+' in your test build.', '',
+    'Use '+r.guide+' to connect '+r.production+'. '+r.script+' is for local preview only.', '',
     ...(!r.scan?['Local scan skipped.']:['Local source check ('+r.scan.inspected+' files'+(r.scan.limited?', partial':'')+')',
       ...(hints.length?hints.map(x=>'  '+JSON.stringify(x.file)+':'+x.line+'  '+(x.slot==='game_over'?'Check for an optional rewarded retry':'Check for a break after results')):
         ['  No recognizable game breaks found. Check the game loop manually.'])]),

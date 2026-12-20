@@ -27,6 +27,13 @@ test('a real CLI invocation installs a preview and returns game-specific hints',
   assert.deepEqual(info.scan.hints.map(h=>[h.slot,h.line]),[['game_over',2],['results',3]]);
   assert.ok(!run.stdout.includes('unchanged'));
   for(const key of ['preview','guide','script'])assert.ok(fs.statSync(path.join(cwd,info[key])).isFile());
+  assert.equal(info.production,'lootlet/lootlet.production.js');
+  const code=fs.readFileSync(path.join(cwd,info.production),'utf8');
+  assert.doesNotMatch(code,/fixture-access|TEST_PARTNERS|TEST AD|[Ss]ample ad|OPERATOR|rtb-sandbox/);
+  const sdk={URL,AbortController,AbortSignal,location:{href:'https://game.dev/play'},fetch(){assert.fail('unexpected request')}};
+  vm.runInNewContext(code,sdk);
+  assert.equal(sdk.lootlet.version,'0.3.0');
+  assert.equal(sdk.lootlet.enter('game_over'),null);
   assert.match(fs.readFileSync(path.join(cwd,'game.js'),'utf8'),/unchanged/);
   assert.equal(monetize(['--no-scan'],cwd).status,'already-installed');
   assert.equal(monetize(['--no-scan'],cwd).scan,null);

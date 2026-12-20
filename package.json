@@ -1,7 +1,7 @@
 {
   "name": "lootlet",
-  "version": "0.2.0",
-  "description": "Preview rewarded video and interstitials in an existing HTML5 game. Request monetization review separately.",
+  "version": "0.3.0",
+  "description": "Install rewarded video and interstitials in an AI game. Preview locally and activate approved placements through Lootlet.",
   "main": "sdk.js",
   "bin": { "lootlet": "cli.cjs" },
   "engines": { "node": ">=20" },

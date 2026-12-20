@@ -86,11 +86,11 @@ async function run(){
   if(!args.length||['help','--help','-h'].includes(args[0])){
     console.log([
       'Lootlet | Monetize an existing browser game',
-      '  monetize [--no-scan] [--json]   Install a local preview with optional source hints',
+      '  monetize [--no-scan] [--json]   Install local preview and a production script',
       '  preview game.json [event_ids]   Build custom placements from a manifest',
       '  review <https-url> --creator-authorized   Submit only the approved public URL',
       '  decision <local_id>             Check a review from the same device',
-      'Ads remain simulated. Documentation: https://lootlet.beartw.com/sdk'
+      'Delivery stays off until authorized and activated. See https://lootlet.beartw.com/sdk'
     ].join('\n'));return;
   }
   if(args[0]==='--version'){ console.log(require('./package.json').version);return }

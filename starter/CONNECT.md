@@ -1,55 +1,68 @@
-# Add one ad break to an existing game
+# Add one ad break to an AI game
 
-Open index.html in this folder to test both formats. The installer never edits game code. Treat source matches as leads and confirm they really end a round. If there is no safe break, leave play ad-free.
+Open `index.html` to try both formats offline. The installer leaves game files unchanged. Choose a moment when play has stopped and keep a free way to continue.
 
-For a plain HTML test build, load this script before your game starts. For a bundler, copy the script to the project's static directory and adjust the URL. Use one instance per page.
+## Install once in a published game
+
+Load only the production adapter before game code. Keep the preview script `lootlet.js` in the offline demo. Both scripts expose `window.lootlet`, so never load both on a page.
 
 ```html
-<script src="./lootlet/lootlet.js"></script>
+<script src="./lootlet/lootlet.production.js"></script>
 ```
 
-## Offer a second chance
+Alternatively, load the same version directly from [Beartw](https://lootlet.beartw.com/assets/lootlet-0.3.0.js). For a restrictive Content Security Policy, allow connections to `https://lootlet-delivery.beartw.workers.dev`, the agreed HTTPS media origins for video, and the player’s inline styles. Test in the game’s actual hosting environment.
 
-Use the existing game-over screen. Add a button labelled “Watch a sample ad for one extra try” alongside the normal free restart. Adapt the host callbacks and button names below. Attach the listener once. Call enter once per transition, including on every restart.
+The player starts with ads disabled. Connect the game's eligibility and privacy decisions before requesting ads. Call `ads?.setAdsAllowed(true)` only when the player may receive this type of ad. Call `ads?.setAdsAllowed(false)` on withdrawal. If the game has no decision, leave delivery off. The SDK does not supply a consent manager.
+
+## Offer an optional retry
+
+Keep a free restart. Start the extra-try button hidden and label it “Watch an ad for one more try”. Attach the handlers once. Replace the example game callbacks with your own.
 
 ```js
 const ads = window.lootlet;
+function onAdPermissionChanged(canShowAds) {
+  ads?.setAdsAllowed(canShowAds === true);
+  if (!canShowAds) retryButton.hidden = true;
+}
 function onRoundStarted() {
+  retryButton.hidden = true;
   ads?.enter('playing');
-  retryWithAd.hidden = true;
 }
-function onGameOver() {
-  retryWithAd.hidden = !ads?.enter('game_over');
+async function onGameOver() {
+  retryButton.hidden = true;
+  if (ads?.enter('game_over') && await ads.available()) {
+    retryButton.hidden = false;
+  }
 }
-retryWithAd.onclick = async click => {
-  retryWithAd.hidden = true;
+retryButton.onclick = async click => {
+  retryButton.hidden = true;
   const result = await ads?.rewarded(click);
   if (result?.grant) giveOneExtraTry();
 };
 ```
 
-Pause the simulation and mute game audio during playback. Keep the free retry available on failure. Changing state cancels an outstanding attempt. Do not put a rewarded retry on a competitive leaderboard without protecting fairness.
+Use the original player click. A check for availability creates a short-lived session without requesting a bid. It cannot guarantee fill. A skipped, failed, interrupted or empty placement gives no extra try. Pause gameplay and mute game audio during playback. Call `enter('playing')` when gameplay resumes, including on a free restart. Avoid using browser rewards for currency, payouts or competitive scores without independent verification.
 
-## Alternatively, test a break after results
+## Alternative placement after results
 
-Only call this when play has stopped and the player has seen their result. Do not stack it after a reward. The preview caps interstitials at one per page instance. Bind the continue button once, then enable it on each results screen.
+Call `ads?.enter('results')` when the results are visible. Let the player continue even if the ad is missing. Keep the same permission hook. Avoid stacking this with a rewarded retry. A completed or skipped interstitial is capped at one per page instance.
 
 ```js
-const ads = window.lootlet;
-function onResultsShown() {
-  ads?.enter('results');
-  nextButton.disabled = false;
-}
 nextButton.onclick = async () => {
-  if (nextButton.disabled) return;
   nextButton.disabled = true;
-  const result = await ads?.interstitial();
-  if (result?.status === 'cancelled') return; // The game already changed state.
-  ads?.enter('playing');
-  startRound();
+  try { await ads?.interstitial(); }
+  finally {
+    ads?.enter('playing');
+    nextButton.disabled = false;
+    startNextRound();
+  }
 };
 ```
 
-## Before launch
+## Activation
 
-Confirm that play, skip, a free restart, double taps, cancellation and missing inventory all behave correctly. These are simulated ads. Keep the preview out of production. Use https://lootlet.beartw.com/#signup for review or ask your coding agent to read https://lootlet.beartw.com/AGENTS.md. Approval and a live campaign are separate. Keep any analytics you already use.
+Submit the canonical public HTTPS game URL with the creator’s permission. Lootlet matches the exact origin and path, including the trailing slash. Queries and fragments are excluded. Use a dedicated URL per game and keep private information out of paths. For embedded games submit the actual frame URL. A URL change requires a new review.
+
+Until approval, commercial terms, authorized demand and backend activation are in place, the published build stays ad-free. Compatible partner changes require no game code changes when the URL, placements, privacy policy and allowed media hosts still match. A new break checks the latest status. A pause invalidates unused sessions.
+
+For an existing 0.2 preview, run the new installer in an empty staging folder and copy the production script into the published build. Replace the preview script tag and wire the permission and availability hooks once. The old preview remains offline.
