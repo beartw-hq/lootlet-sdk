@@ -74,11 +74,11 @@ function monetize(args,root=process.cwd()){
   const scan=args.includes('--no-scan')?null:inspect(root);
   return {status,preview:'lootlet/index.html',script:'lootlet/lootlet.js',guide:'lootlet/CONNECT.md',scan,
     production:'lootlet/lootlet.production.js',simulated:true,live_ads:false,submitted:false,
-    next:'Use the production file for a published game after creator authorization. Delivery needs player eligibility, approval and demand.'};
+    next:'Offer portfolio links after a round with the production adapter. Exchange requires enrollment. Paid ads need player eligibility, approval and demand.'};
 }
 function summary(r){
   const hints=r.scan?.hints||[];
-  return ['Lootlet  /  AI game monetization', '',
+  return ['Lootlet  /  Game discovery and monetization', '',
     'Open '+r.preview+' in your browser to try the placements.',
     'Use '+r.guide+' to connect '+r.production+'. '+r.script+' is for local preview only.', '',
     ...(!r.scan?['Local scan skipped.']:['Local source check ('+r.scan.inspected+' files'+(r.scan.limited?', partial':'')+')',

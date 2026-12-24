@@ -10,9 +10,52 @@ Load only the production adapter before game code. Keep the preview script `loot
 <script src="./lootlet/lootlet.production.js"></script>
 ```
 
-Alternatively, load the same version directly from [Beartw](https://lootlet.beartw.com/assets/lootlet-0.3.0.js). For a restrictive Content Security Policy, allow connections to `https://lootlet-delivery.beartw.workers.dev`, the agreed HTTPS media origins for video, and the player’s inline styles. Test in the game’s actual hosting environment.
+Alternatively, load the same version directly from [Beartw](https://lootlet.beartw.com/assets/lootlet-0.4.0.js). For a restrictive Content Security Policy, allow connections to `https://lootlet-delivery.beartw.workers.dev`, the agreed HTTPS media origins for video, and the player’s inline styles. Test in the game’s actual hosting environment.
 
 The player starts with ads disabled. Connect the game's eligibility and privacy decisions before requesting ads. Call `ads?.setAdsAllowed(true)` only when the player may receive this type of ad. Call `ads?.setAdsAllowed(false)` on withdrawal. If the game has no decision, leave delivery off. The SDK does not supply a consent manager.
+
+## Game discovery in 0.4.0
+
+Use the production adapter, even when ads are disabled. Add `<div id="more-games"></div>` beside a free replay button on your results screen. Use one placement per break. Never stack suggestions on an ad.
+
+### Your own games
+
+Supply up to three public HTTPS links that you control. Use direct URLs without query strings, credentials, custom ports or fragments. No account, API calls or ad permissions are required for portfolio links.
+
+```js
+// Render only after play stops. Keep Replay available.
+lootlet.enter('results');
+await lootlet.recommend({
+  container: '#more-games',
+  mode: 'portfolio',
+  games: [{title:'My second game', url:'https://games.example/second'}],
+  limit: 2
+});
+// When the next round starts, clear the links.
+lootlet.enter('playing');
+```
+
+Call the last line in your restart handler. The SDK removes its own panel on every transition. Use `clearRecommendations()` on opt-out. The result is `{shown: n}`. A missing slot, failed request or empty catalogue returns zero. You can style `.lootlet-games` and `.lootlet-game` in your app.
+
+### Cross-promotion pilot
+
+[Submit your live game](https://lootlet.beartw.com/#signup) and confirm participation with Beartw. Only approved, enrolled URLs can exchange links. This does not enable paid ads. Each game needs a dedicated HTTPS path, permission to run the integration and player eligibility for discovery. Call the following only for eligible players. Add https://lootlet.beartw.com to connect-src if required.
+
+```js
+// For an enrolled game with appropriate permissions
+function onStartButton() {
+  lootlet.enter('playing');
+  void lootlet.recordStart();
+}
+async function onResults() {
+  lootlet.enter('results');
+  return lootlet.recommend({container:'#more-games', mode:'exchange', limit:2});
+}
+```
+
+A referral uses a single-use random fragment starting with `#lootlet=`. Reserve that fragment and call recordStart on the first player-initiated start, before modifying location. It removes the fragment and reports the start without waiting on game logic. Do not use with a conflicting hash router. No automatic redirects, guaranteed traffic, cash credits or player rewards. Links open in the current tab.
+
+[Play Solar Dash](https://lootlet.beartw.com/play/flare), end a round and try both tabs. The demo pool is isolated from enrolled creators. For an existing installation, generate 0.4.0 in a clean folder and replace the production file or update the hosted URL. Do not load two versions.
 
 ## Offer an optional retry
 

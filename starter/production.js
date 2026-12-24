@@ -140,7 +140,93 @@ function page(){
     return secure(u.href)&&!u.port?u.origin+u.pathname:null;
   }catch{return null}
 }
+// Discovery uses a separate opt-in path. No requests on load or during portfolio rendering.
+let phase='playing',revision=0,panel=null,discoveryRequest=null;
+function clearRecommendations(){
+ revision++;
+ discoveryRequest?.abort();
+ discoveryRequest=null;
+ panel?.remove();
+ panel=null;
+}
+function cleanPage(value){
+ try{
+  const url=new URL(value);
+  if(secure(value)&&!url.port&&!url.search&&!url.hash&&url.href===url.origin+url.pathname)return url.href;
+ }catch{}
+ return null;
+}
+async function discovery(event,data,signal){
+ try{
+  const res=await fetch('https://lootlet.beartw.com/api/v1/discovery',{
+   method:'POST',credentials:'omit',referrerPolicy:'origin',redirect:'error',
+   keepalive:event==='click',headers:{'Content-Type':'text/plain'},
+   signal:signal||AbortSignal.timeout(3500),body:JSON.stringify({event,page:page(),...data})
+  });
+  if(res.ok)return await res.json();
+ }catch{}
+ return null;
+}
+const ticketPattern=/^[a-f0-9-]{36}$/;
+async function recordStart(){
+ try{
+  const url=new URL(root.location.href);
+  if(!url.hash.startsWith('#lootlet='))return false;
+  const ticket=url.hash.slice(9);
+  if(!ticketPattern.test(ticket))return false;
+  root.history.replaceState(root.history.state,'',url.pathname+url.search);
+  return (await discovery('start',{ticket}))?.recorded===true;
+ }catch{return false}
+}
+async function recommend(options={}){
+ clearRecommendations();
+ const rev=revision,source=page();
+ const empty={shown:0};
+ try{
+  const {container,mode='portfolio',games=[],limit=3}=options;
+  const box=typeof container==='string'?document.querySelector(container):container;
+  if(!box?.isConnected||!source||!['results','game_over'].includes(phase)||used||
+    !Number.isInteger(limit)||limit<1||limit>3||!['portfolio','exchange'].includes(mode))return empty;
+  const exchange=mode==='exchange';
+  let items=games;
+  if(exchange){
+   discoveryRequest=new AbortController();
+   const signal=AbortSignal.any([discoveryRequest.signal,AbortSignal.timeout(3500)]);
+   items=(await discovery('list',{limit},signal))?.games;
+  }
+  if(rev!==revision||source!==page()||!box.isConnected||!Array.isArray(items))return empty;
+  const seen=new Set([source]);
+  const group=document.createElement('nav');
+  group.className='lootlet-games';
+  group.setAttribute('aria-label',exchange?'Games from other creators':'More games from this creator');
+  group.style.cssText='display:flex;flex-wrap:wrap;gap:10px';
+  for(const item of items){
+   const link=cleanPage(item?.url||item?.page);
+   if(!link||seen.has(link)||typeof item.title!=='string'||!item.title.trim()||
+      (exchange&&!ticketPattern.test(item.ticket)))continue;
+   seen.add(link);
+   const a=document.createElement('a');
+   a.className='lootlet-game';
+   a.style.cssText='display:flex;flex:1 1 132px;align-items:center;gap:12px;padding:14px;border-radius:12px;background:#eef2ff;color:#142c74;text-decoration:none;font:600 16px/1.35 system-ui;overflow-wrap:anywhere';
+   a.href=link+(exchange?'#lootlet='+item.ticket:'');
+   a.rel='noopener noreferrer';
+   a.referrerPolicy='no-referrer';
+   a.textContent=item.title.trim().slice(0,60)+' ↗';
+   if(exchange)a.addEventListener('click',e=>{
+    if(e.isTrusted&&revision===rev)void discovery('click',{ticket:item.ticket});
+   });
+   group.append(a);
+   if(seen.size>limit)break;
+  }
+  if(seen.size===1)return empty;
+  box.append(group);
+  panel=group;
+  return {shown:seen.size-1};
+ }catch{return empty}
+}
 function enter(id){
+  clearRecommendations();
+  phase=id;
   generation++;
   request?.controller.abort();
   request=session=null;
@@ -180,6 +266,7 @@ async function available(){
 function show(id,click){
   const state=generation;
   if(!allowed||used||active?.id!==id)return Promise.resolve({status:'blocked',grant:false});
+  clearRecommendations();
   return runtime.show(id,{click,timeoutMs:20000,render:async context=>{
     used=true;
     const s=await prepare();
@@ -188,6 +275,6 @@ function show(id,click){
     return videoRenderer(s)(context);
   }});
 }
-root.lootlet=Object.freeze({version:'0.3.0',setAdsAllowed,enter,available,
+root.lootlet=Object.freeze({version:'0.4.0',setAdsAllowed,enter,available,recommend,recordStart,clearRecommendations,
   rewarded:click=>show('game_over',click),interstitial:()=>show('results')});
 })(globalThis);

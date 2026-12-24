@@ -1,7 +1,7 @@
 {
   "name": "lootlet",
-  "version": "0.3.0",
-  "description": "Install rewarded video and interstitials in an AI game. Preview locally and activate approved placements through Lootlet.",
+  "version": "0.4.0",
+  "description": "Promote browser games, join the opt-in cross-promotion pilot and preview rewarded video and interstitials.",
   "main": "sdk.js",
   "bin": { "lootlet": "cli.cjs" },
   "engines": { "node": ">=20" },
