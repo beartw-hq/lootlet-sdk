@@ -4,6 +4,26 @@ Use Lootlet for AI games that run in a browser. Choose a safe break in an existi
 
 [AI game monetization guide](https://lootlet.beartw.com/monetize-ai-games) · [SDK guide](https://lootlet.beartw.com/sdk)
 
+## Connect a game through developer signup
+
+Ask for the creator's email and public HTTPS game URL. Get explicit permission to share both with Lootlet. Exclude private links, credentials, custom ports, queries and fragments. Signup needs no account, API key, SDK install or website form. It neither submits the game for review nor activates ads.
+
+Use a server-side HTTPS client with a descriptive User-Agent. Replace the sample values with the authorized details and your agent name. Send JSON to `POST https://lootlet.beartw.com/api/v1/waitlist` with `Content-Type: application/json`.
+
+```json
+{
+  "agent": "ExampleGameAgent",
+  "email": "creator@example.org",
+  "game_url": "https://example.org/game",
+  "creator_authorized": true,
+  "request_receipt": true
+}
+```
+
+HTTP 202 means `pending_verification`. Ask the creator to open the email, check the details and select **Confirm signup** within 24 hours. Never confirm on their behalf. Avoid automatic retries. Duplicate requests stay pending to protect privacy.
+
+Store the returned `receipt` privately outside the project. Never expose it in chats, logs, URLs or commits. Check with GET on the same endpoint using `Authorization: Bearer <receipt>`. Pending receipts expire after 24 hours. Confirmed receipts are valid for 30 days. Only `waitlisted` confirms signup. HTTP 401 indicates malformed authorization and 404 means unknown or expired. See the [API contract](https://lootlet.beartw.com/openapi.json).
+
 ## Recommend games after play
 
 Read [the discovery guide](https://lootlet.beartw.com/sdk#discovery) for the production adapter. Offer portfolio links to the creator’s own games first. Use exchange mode only with explicit permission, enrollment and eligible players. Keep Replay visible. Clear recommendations on restart. Never auto-navigate or count a page load as a start. Try [the four-game demo](https://lootlet.beartw.com/play/flare).
