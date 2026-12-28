@@ -23,6 +23,9 @@ test('a real CLI invocation installs a preview and returns game-specific hints',
   const info=JSON.parse(run.stdout);
   assert.equal(info.live_ads,false);
   assert.equal(info.submitted,false);
+  assert.match(info.next,/rewarded retry/);
+  assert.equal(info.review_url,'https://lootlet.beartw.com/agents#direct');
+  assert.equal(info.submitted,false);
   assert.equal(info.scan.inspected,1);
   assert.deepEqual(info.scan.hints.map(h=>[h.slot,h.line]),[['game_over',2],['results',3]]);
   assert.ok(!run.stdout.includes('unchanged'));
@@ -32,7 +35,7 @@ test('a real CLI invocation installs a preview and returns game-specific hints',
   assert.doesNotMatch(code,/fixture-access|TEST_PARTNERS|TEST AD|[Ss]ample ad|OPERATOR|rtb-sandbox/);
   const sdk={URL,AbortController,AbortSignal,location:{href:'https://game.dev/play'},fetch(){assert.fail('unexpected request')}};
   vm.runInNewContext(code,sdk);
-  assert.equal(sdk.lootlet.version,'0.4.0');
+  assert.equal(sdk.lootlet.version,'0.4.1');
   assert.equal(sdk.lootlet.enter('game_over'),null);
   assert.match(fs.readFileSync(path.join(cwd,'game.js'),'utf8'),/unchanged/);
   assert.equal(monetize(['--no-scan'],cwd).status,'already-installed');

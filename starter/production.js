@@ -275,6 +275,6 @@ function show(id,click){
     return videoRenderer(s)(context);
   }});
 }
-root.lootlet=Object.freeze({version:'0.4.0',setAdsAllowed,enter,available,recommend,recordStart,clearRecommendations,
+root.lootlet=Object.freeze({version:'0.4.1',setAdsAllowed,enter,available,recommend,recordStart,clearRecommendations,
   rewarded:click=>show('game_over',click),interstitial:()=>show('results')});
 })(globalThis);

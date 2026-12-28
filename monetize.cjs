@@ -74,11 +74,12 @@ function monetize(args,root=process.cwd()){
   const scan=args.includes('--no-scan')?null:inspect(root);
   return {status,preview:'lootlet/index.html',script:'lootlet/lootlet.js',guide:'lootlet/CONNECT.md',scan,
     production:'lootlet/lootlet.production.js',simulated:true,live_ads:false,submitted:false,
-    next:'Offer portfolio links after a round with the production adapter. Exchange requires enrollment. Paid ads need player eligibility, approval and demand.'};
+    review_url:'https://lootlet.beartw.com/agents#direct',
+    next:'Test an optional rewarded retry offline. Connect the production script to player permissions and game events. Keep free replay. Ask before submitting the public URL for review. No traffic minimum to apply. Paid ads require approval, terms, eligible players and demand.'};
 }
 function summary(r){
   const hints=r.scan?.hints||[];
-  return ['Lootlet  /  Game discovery and monetization', '',
+  return ['Lootlet  /  Browser game monetization', '',
     'Open '+r.preview+' in your browser to try the placements.',
     'Use '+r.guide+' to connect '+r.production+'. '+r.script+' is for local preview only.', '',
     ...(!r.scan?['Local scan skipped.']:['Local source check ('+r.scan.inspected+' files'+(r.scan.limited?', partial':'')+')',
