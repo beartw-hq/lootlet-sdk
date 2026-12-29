@@ -49,6 +49,7 @@ function monetize(args,root=process.cwd()){
   const target=path.join(root,'lootlet');
   const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
   const files={
+    'LICENSE':read('LICENSE'),
     'lootlet.js':read('sdk.js')+'\n'+read('starter/player.js'),
     'lootlet.production.js':read('sdk.js')+'\n'+read('starter/production.js'),
     'index.html':read('starter/index.html'),

@@ -1,5 +1,11 @@
 # Add one ad break to an AI game
 
+**Creator terms.** Creators keep **80% of net ad revenue**. The **$25 minimum payout** applies to confirmed unpaid earnings in USD. No traffic minimum to apply. Approval, written terms, eligible players, demand and activation are required. Test ads and self-play earn nothing. Timing, payment method and country support are confirmed before activation.
+
+[Pricing](https://lootlet.beartw.com/pricing) · [Payouts](https://lootlet.beartw.com/payouts) · [Eligibility](https://lootlet.beartw.com/eligibility) · [Terms](https://lootlet.beartw.com/terms) · [Compare options](https://lootlet.beartw.com/compare) · [Sample report](https://lootlet.beartw.com/earnings)
+
+The public SDK, examples and agent skill use the [MIT license](https://github.com/beartw-hq/lootlet-sdk/blob/main/LICENSE). Paid delivery is a separate service.
+
 Open `index.html` to try both formats offline. The installer leaves game files unchanged. Choose a moment when play has stopped and keep a free way to continue.
 
 ## Install once in a published game
@@ -10,7 +16,7 @@ Load only the production adapter before game code. Keep the preview script `loot
 <script src="./lootlet/lootlet.production.js"></script>
 ```
 
-Alternatively, load the same version directly from [Beartw](https://lootlet.beartw.com/assets/lootlet-0.4.1.js). For a restrictive Content Security Policy, allow connections to `https://lootlet-delivery.beartw.workers.dev`, the agreed HTTPS media origins for video, and the player’s inline styles. Test in the game’s actual hosting environment.
+Alternatively, load the same version directly from [Beartw](https://lootlet.beartw.com/assets/lootlet-0.4.2.js). For a restrictive Content Security Policy, allow connections to `https://lootlet-delivery.beartw.workers.dev`, the agreed HTTPS media origins for video, and the player’s inline styles. Test in the game’s actual hosting environment.
 
 The player starts with ads disabled. Connect the game's eligibility and privacy decisions before requesting ads. Call `ads?.setAdsAllowed(true)` only when the player may receive this type of ad. Call `ads?.setAdsAllowed(false)` on withdrawal. If the game has no decision, leave delivery off. The SDK does not supply a consent manager.
 
@@ -110,4 +116,4 @@ async function onResults() {
 
 A referral uses a single-use random fragment starting with `#lootlet=`. Reserve that fragment and call recordStart on the first player-initiated start, before modifying location. It removes the fragment and reports the start without waiting on game logic. Do not use with a conflicting hash router. No automatic redirects, guaranteed traffic, cash credits or player rewards. Links open in the current tab.
 
-[Play Solar Dash](https://lootlet.beartw.com/play/flare), end a round and try both tabs. The demo pool is isolated from enrolled creators. For an existing installation, generate 0.4.1 in a clean folder and replace the production file or update the hosted URL. Do not load two versions.
+[Play Solar Dash](https://lootlet.beartw.com/play/flare), end a round and try both tabs. The demo pool is isolated from enrolled creators. For an existing installation, generate 0.4.2 in a clean folder and replace the production file or update the hosted URL. Do not load two versions.

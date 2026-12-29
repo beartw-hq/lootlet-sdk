@@ -1,14 +1,48 @@
 {
   "name": "lootlet",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Monetize small AI games and vibe-coded browser games. Test rewarded video and interstitials offline. Optional cross-promotion.",
   "main": "sdk.js",
-  "bin": { "lootlet": "cli.cjs" },
-  "engines": { "node": ">=20" },
-  "files": ["cli.cjs", "monetize.cjs", "review.cjs", "sdk.js", "starter", "sample", "AGENT.md", "test.cjs", "monetize.test.cjs"],
-  "scripts": { "test": "node test.cjs && node --test monetize.test.cjs" },
-  "license": "UNLICENSED",
-  "private": true,
+  "bin": {
+    "lootlet": "cli.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "cli.cjs",
+    "monetize.cjs",
+    "review.cjs",
+    "sdk.js",
+    "starter",
+    "sample",
+    "AGENT.md",
+    "test.cjs",
+    "monetize.test.cjs"
+  ],
+  "scripts": {
+    "test": "node test.cjs && node --test monetize.test.cjs"
+  },
+  "license": "MIT",
   "homepage": "https://lootlet.beartw.com/sdk",
-  "repository": "github:beartw-hq/lootlet-sdk"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/beartw-hq/lootlet-sdk.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "ai-games",
+    "vibe-coding",
+    "rewarded-video",
+    "browser-games",
+    "ad-sdk",
+    "coding-agents",
+    "html5-games",
+    "game-monetization"
+  ],
+  "bugs": {
+    "url": "https://github.com/beartw-hq/lootlet-sdk/issues"
+  }
 }

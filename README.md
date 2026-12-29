@@ -1,5 +1,11 @@
 # Monetize AI games with Lootlet
 
+**Creator terms.** Creators keep **80% of net ad revenue**. The **$25 minimum payout** applies to confirmed unpaid earnings in USD. No traffic minimum to apply. Approval, written terms, eligible players, demand and activation are required. Test ads and self-play earn nothing. Timing, payment method and country support are confirmed before activation.
+
+[Pricing](https://lootlet.beartw.com/pricing) · [Payouts](https://lootlet.beartw.com/payouts) · [Eligibility](https://lootlet.beartw.com/eligibility) · [Terms](https://lootlet.beartw.com/terms) · [Compare options](https://lootlet.beartw.com/compare) · [Sample report](https://lootlet.beartw.com/earnings)
+
+The public SDK, examples and agent skill use the [MIT license](https://github.com/beartw-hq/lootlet-sdk/blob/main/LICENSE). Paid delivery is a separate service.
+
 Use Lootlet for AI games that run in a browser. Choose a safe break in an existing game. Keep analytics independent. Installing and previewing need no account, API key or game registration.
 
 [AI game monetization guide](https://lootlet.beartw.com/monetize-ai-games) · [SDK guide](https://lootlet.beartw.com/sdk)
@@ -11,7 +17,7 @@ Use Lootlet for AI games that run in a browser. Choose a safe break in an existi
 With permission to install, run from the game folder using Node.js 20+ and npm.
 
 ```sh
-npx --yes https://lootlet.beartw.com/lootlet-0.4.1.tgz monetize --json
+npx --yes https://lootlet.beartw.com/lootlet-0.4.2.tgz monetize --json
 ```
 
 The installer creates a new lootlet folder and searches local source for possible breaks. It never uploads code or edits existing game files. Add `--no-scan` to skip inspection. If there is a conflicting folder, stage in a new directory and inspect the existing integration before making changes.
@@ -21,7 +27,7 @@ The installer creates a new lootlet folder and searches local source for possibl
 3. Call `enter('playing')` on every restart. After a failed round call `enter('game_over')` and await `available()` before showing an optional retry beside a free restart. Pass the real click to `rewarded(click)`. Award one extra try only on `result.grant`. Alternatively use `enter('results')` and `interstitial()` after results. Never interrupt play or stack ads.
 4. Test no fill, permission withdrawal and restarting during loading. Report exactly what was integrated and tested. Approval, a commercial agreement and backend activation are separate. Never claim revenue or turn on paid traffic for a creator.
 
-For offline installation, extract https://lootlet.beartw.com/Lootlet-SDK-0.4.1.zip outside the game and run `node /path/to/cli.cjs monetize --json` from the game folder.
+For offline installation, extract https://lootlet.beartw.com/Lootlet-SDK-0.4.2.zip outside the game and run `node /path/to/cli.cjs monetize --json` from the game folder.
 
 ## Optional review
 
@@ -30,8 +36,8 @@ Ask for the creator’s permission to send only the exact public HTTPS game URL 
 Replace the placeholders only after authorization. The first command sends a real request. The second reads the decision from the same device and OS account.
 
 ```sh
-npx --yes https://lootlet.beartw.com/lootlet-0.4.1.tgz review <public-game-url> --creator-authorized
-npx --yes https://lootlet.beartw.com/lootlet-0.4.1.tgz decision <local_id>
+npx --yes https://lootlet.beartw.com/lootlet-0.4.2.tgz review <public-game-url> --creator-authorized
+npx --yes https://lootlet.beartw.com/lootlet-0.4.2.tgz decision <local_id>
 ```
 
 The CLI returns a local ID and stores the private receipt in ~/.lootlet-review-receipts outside the game folder. Never print or commit receipts. Receipts expire after 30 days. If the request times out, report the uncertainty and avoid automatic retries. Receiving a request or approving a game does not turn on ads or guarantee revenue. Paid delivery requires separate agreement and activation.
@@ -115,3 +121,8 @@ Store the returned `receipt` privately outside the project. Never expose it in c
 ## Optional game recommendations
 
 Read [the discovery guide](https://lootlet.beartw.com/sdk#discovery) for the production adapter. Offer portfolio links to the creator’s own games first. Use exchange mode only with explicit permission, enrollment and eligible players. Keep Replay visible. Clear recommendations on restart. Never auto-navigate or count a page load as a start. Try [the four-game demo](https://lootlet.beartw.com/play/flare).
+
+
+## Check earnings with permission
+
+Use GET https://lootlet.beartw.com/api/v1/earnings with an Authorization bearer header only if the creator explicitly requests a report and has configured their private reporting key in a secret store. Read the [contract](https://lootlet.beartw.com/openapi.json). Never use a review receipt, put a key in a URL, send it to a game client or echo it in chat, code or logs. Amounts are integer USD cents. Only balance_cents counts toward the threshold. Never represent a simulated report or an estimate as a payment.
