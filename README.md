@@ -12,6 +12,14 @@ Use Lootlet for AI games that run in a browser. Choose a safe break in an existi
 
 [Small games](https://lootlet.beartw.com/monetize-small-ai-games) can apply without a traffic minimum. Developer signup and cross-promotion are optional. Test ads and developer play generate no revenue. Paid ads require eligible players, approval, agreed terms, advertiser demand and activation.
 
+## Choose what you want to do
+
+- [Preview locally](#install-once). Try a simulated ad offline without an account, API key or registration.
+- [Sign up as a developer through your agent](#connect-a-game-through-developer-signup) (optional). Give your agent explicit permission to send your email and public HTTPS game URL. Confirm the signup yourself by email within 24 hours.
+- [Request a game review](#optional-review) (optional). Use the website form or authorize your agent to submit only your public HTTPS game URL.
+
+Signup and review are separate. You can request either one without the other. Neither activates ads or guarantees revenue.
+
 ## Install once
 
 With permission to install, run from the game folder using Node.js 20+ and npm.
@@ -31,7 +39,7 @@ For offline installation, extract https://lootlet.beartw.com/Lootlet-SDK-0.4.2.z
 
 ## Optional review
 
-Ask for the creator’s permission to send only the exact public HTTPS game URL to Beartw for review. Omit private links, query strings, fragments, credentials, code, player data and sample values. Offer https://lootlet.beartw.com/#signup if the creator wants to provide email. [Privacy](https://lootlet.beartw.com/privacy)
+Ask for the creator’s permission to send only the exact public HTTPS game URL to Beartw for review. Omit private links, query strings, fragments, credentials, code, player data and sample values. Creators who prefer to submit their URL and email themselves can use the [game review form](https://lootlet.beartw.com/#signup). [Privacy](https://lootlet.beartw.com/privacy)
 
 Replace the placeholders only after authorization. The first command sends a real request. The second reads the decision from the same device and OS account.
 
