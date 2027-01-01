@@ -1,16 +1,21 @@
 # Monetize AI games with Lootlet
 
+Keep your own hosting for an HTML5 or Three.js browser game. [Install and preview rewarded ads locally](#install-once) without an account, API key or game registration. After a missed round, offer an optional rewarded video when available. Grant one extra try only after confirmed completion. Always offer a free restart.
+
+- **Try a working game.** [Run the Three.js starter](https://github.com/beartw-hq/lootlet-examples/tree/main/three-starter#run-the-preview) and test a skipped or completed simulated ad. [Preview locally for Vercel, Netlify, Cloudflare Workers Static Assets or Cloudflare Pages](https://github.com/beartw-hq/lootlet-examples/tree/main/three-starter#preview-on-a-host-locally).
+- **Use a coding agent.** [Review and install the Lootlet Agent Skill](https://github.com/beartw-hq/lootlet-agent-skills#install-for-a-single-project) for Codex, Cursor or Claude Code. Ask it to test a local preview first.
+
 **Creator terms.** Creators keep **80% of net ad revenue**. The **$25 minimum payout** applies to confirmed unpaid earnings in USD. No traffic minimum to apply. Approval, written terms, eligible players, demand and activation are required. Test ads and self-play earn nothing. Timing, payment method and country support are confirmed before activation.
 
 [Pricing](https://lootlet.beartw.com/pricing) · [Payouts](https://lootlet.beartw.com/payouts) · [Eligibility](https://lootlet.beartw.com/eligibility) · [Terms](https://lootlet.beartw.com/terms) · [Compare options](https://lootlet.beartw.com/compare) · [Sample report](https://lootlet.beartw.com/earnings)
 
 The public SDK, examples and agent skill use the [MIT license](https://github.com/beartw-hq/lootlet-sdk/blob/main/LICENSE). Paid delivery is a separate service.
 
-Use Lootlet for AI games that run in a browser. Choose a safe break in an existing game. Keep analytics independent. Installing and previewing need no account, API key or game registration.
+Keep analytics independent. Leave ads off unless player eligibility and consent are established.
 
 [AI game monetization guide](https://lootlet.beartw.com/monetize-ai-games) · [SDK guide](https://lootlet.beartw.com/sdk)
 
-[Small games](https://lootlet.beartw.com/monetize-small-ai-games) can apply without a traffic minimum. Developer signup and cross-promotion are optional. Test ads and developer play generate no revenue. Paid ads require eligible players, approval, agreed terms, advertiser demand and activation.
+[Small games](https://lootlet.beartw.com/monetize-small-ai-games) can apply without a traffic minimum. Developer signup and cross-promotion are optional. Test ads and developer play generate no revenue. Live ad revenue requires creator authorization, approval, written terms, eligible players, advertiser demand and activation.
 
 ## Choose what you want to do
 
