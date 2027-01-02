@@ -1,9 +1,27 @@
 # Monetize AI games with Lootlet
 
-Keep your own hosting for an HTML5 or Three.js browser game. [Install and preview rewarded ads locally](#install-once) without an account, API key or game registration. After a missed round, offer an optional rewarded video when available. Grant one extra try only after confirmed completion. Always offer a free restart.
+Keep your own hosting for an HTML5 or Three.js browser game. Use one SDK for an [optional end card](#choose-your-end-card). [Install and preview rewarded ads locally](#install-once) without an account, API key or game registration.
 
 - **Try a working game.** [Run the Three.js starter](https://github.com/beartw-hq/lootlet-examples/tree/main/three-starter#run-the-preview) and test a skipped or completed simulated ad. [Preview locally for Vercel, Netlify, Cloudflare Workers Static Assets or Cloudflare Pages](https://github.com/beartw-hq/lootlet-examples/tree/main/three-starter#preview-on-a-host-locally).
 - **Use a coding agent.** [Review and install the Lootlet Agent Skill](https://github.com/beartw-hq/lootlet-agent-skills#install-for-a-single-project) for Codex, Cursor or Claude Code. Ask it to test a local preview first.
+
+## Choose your end card
+
+- **Grow your audience.** Free cross-promotion pairs compatible, approved games from independent creators. Both creators must opt in and enroll in the exchange. Show a match only at session end. Players choose whether to visit. No automatic redirects or guaranteed traffic.
+- **Let fans support you.** Use a [creator-owned tip link](https://lootlet.beartw.com/tips) from Ko-fi, Buy Me a Coffee or Stripe Payment Links. Verify the recipient. The provider handles checkout and its terms and fees apply. Lootlet takes no fee. Tips are voluntary and never buy a retry.
+- **Earn from ads.** Paid ads are currently unavailable. Preview a rewarded retry after a miss. Live ads require creator authorization, approval, written terms, eligible players with consent, advertiser demand and activation. A saved choice never guarantees a paid impression or payout.
+
+Start with your goal. If you already know roughly how many different people start your game on a typical day (DAU), use that estimate. Ignore page views and downloads. These are suggestions. You can install, preview or apply at any size.
+
+| Typical daily players | Suggested starting point |
+| --- | --- |
+| Unknown or under 500 | Free cross-promotion. Leave unknown counts unknown. |
+| 500 to 999 | Free cross-promotion first. Recommend exploring ads only when eligible demand is available and all live ad requirements are met. |
+| 1,000 or more | Recommend ads first only when ready. Until then, preview ads only. Growth remains an option at any size. |
+
+After Beartw verifies control of your exact game URL and enrolls it, [open your settings privately](https://lootlet.beartw.com/modes). Customize any combination, including all three or none, then select **Save choices** yourself. Never share your creator key with an agent or put it in game code. Nothing switches automatically.
+
+Follow the [end card integration guide](https://lootlet.beartw.com/modes#integration). Keep **Play again** free and visible even if a request fails. Only show available, enabled actions to eligible players. Grant one retry only on confirmed completion.
 
 **Creator terms.** Creators keep **80% of net ad revenue**. The **$25 minimum payout** applies to confirmed unpaid earnings in USD. No traffic minimum to apply. Approval, written terms, eligible players, demand and activation are required. Test ads and self-play earn nothing. Timing, payment method and country support are confirmed before activation.
 
@@ -26,6 +44,8 @@ Keep analytics independent. Leave ads off unless player eligibility and consent 
 Signup and review are separate. You can request either one without the other. Neither activates ads or guarantees revenue.
 
 ## Install once
+
+Use the installer for local preview. For an end card, follow the [integration guide](https://lootlet.beartw.com/modes#integration) instead of the standalone production steps below. The end card loads the SDK. Never load both controllers.
 
 With permission to install, run from the game folder using Node.js 20+ and npm.
 
@@ -133,7 +153,7 @@ Store the returned `receipt` privately outside the project. Never expose it in c
 
 ## Optional game recommendations
 
-Read [the discovery guide](https://lootlet.beartw.com/sdk#discovery) for the production adapter. Offer portfolio links to the creator’s own games first. Use exchange mode only with explicit permission, enrollment and eligible players. Keep Replay visible. Clear recommendations on restart. Never auto-navigate or count a page load as a start. Try [the four-game demo](https://lootlet.beartw.com/play/flare).
+Read [the discovery guide](https://lootlet.beartw.com/sdk#discovery) for the production adapter. For self-promotion, link to the creator's own games. Use exchange mode only with explicit permission, enrollment and eligible players. Keep Replay visible. Clear recommendations on restart. Never auto-navigate or count a page load as a start. Try [the four-game demo](https://lootlet.beartw.com/play/flare).
 
 
 ## Check earnings with permission
